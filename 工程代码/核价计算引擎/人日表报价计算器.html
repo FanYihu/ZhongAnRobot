@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认证报价系统 · 领匠知识产权</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --ink-light: #2d3561;
+    --gold: #c8973a;
+    --gold-light: #e8b96a;
+    --cream: #faf7f2;
+    --cream-dark: #f0ebe0;
+    --red: #c0392b;
+    --green: #1a6b45;
+    --border: #d4c5a9;
+    --shadow: 0 4px 24px rgba(26,26,46,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .logo-seal {
+    width: 52px; height: 52px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: var(--gold);
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+  header p { font-size: 12px; color: #a89880; letter-spacing: 3px; margin-top: 3px; font-weight: 400; }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px; letter-spacing: 4px; color: var(--gold);
+    font-weight: 600; text-transform: uppercase; margin-bottom: 8px;
+  }
+
+  /* Input card */
+  .input-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 36px 40px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .input-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  .input-title {
+    font-size: 20px; font-weight: 700; color: var(--ink);
+    margin-bottom: 28px; letter-spacing: 1px;
+  }
+
+  .form-row { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-end; }
+
+  .form-group { flex: 1; min-width: 200px; }
+  .form-group label {
+    display: block; font-size: 12px; letter-spacing: 2px;
+    color: var(--ink-light); margin-bottom: 8px; font-weight: 600;
+  }
+  .form-group input[type="number"],
+  .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    color: var(--ink);
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  .form-group select { font-family: 'Noto Serif SC', serif; font-size: 14px; cursor: pointer; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+
+  .calc-btn {
+    padding: 13px 40px;
+    background: var(--ink);
+    color: var(--gold);
+    border: none; border-radius: 2px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+  .calc-btn:hover { background: var(--ink-light); transform: translateY(-1px); }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* Info bar */
+  .info-bar {
+    background: var(--ink-light);
+    color: var(--cream);
+    padding: 10px 20px;
+    font-size: 12px; letter-spacing: 1px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .info-bar.visible { opacity: 1; }
+  .info-bar .range-badge {
+    background: var(--gold); color: var(--ink);
+    padding: 2px 10px; border-radius: 2px;
+    font-weight: 700; font-size: 13px; letter-spacing: 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Results grid */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    opacity: 0; transform: translateY(16px);
+    transition: all 0.5s cubic-bezier(.22,.68,0,1.2);
+  }
+  .results-grid.visible { opacity: 1; transform: translateY(0); }
+
+  .result-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .result-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(26,26,46,0.14); }
+
+  .card-header {
+    background: var(--ink);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .card-icon {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--gold); flex-shrink: 0;
+  }
+  .card-title { color: var(--cream); font-size: 15px; font-weight: 700; letter-spacing: 1px; }
+  .card-sub { color: #a89880; font-size: 11px; margin-top: 2px; letter-spacing: 1px; }
+
+  .card-body { padding: 20px; }
+
+  /* Audit type tabs */
+  .audit-tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+  .audit-tab {
+    padding: 5px 12px;
+    font-size: 11px; letter-spacing: 1px;
+    border: 1px solid var(--border);
+    background: var(--cream);
+    cursor: pointer; border-radius: 2px;
+    color: var(--ink-light); font-family: 'Noto Serif SC', serif;
+    transition: all 0.15s;
+  }
+  .audit-tab.active {
+    background: var(--ink); color: var(--gold);
+    border-color: var(--ink);
+  }
+
+  /* Price display */
+  .price-section { margin-bottom: 14px; }
+  .price-label { font-size: 10px; letter-spacing: 2px; color: #999; margin-bottom: 4px; }
+  .price-main {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px; font-weight: 600;
+    color: var(--ink);
+  }
+  .price-main .currency { font-size: 14px; color: var(--gold); margin-right: 4px; }
+  .price-range {
+    font-size: 12px; color: #888;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .divider { height: 1px; background: var(--cream-dark); margin: 14px 0; }
+
+  .detail-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--ink-light);
+    padding: 3px 0;
+  }
+  .detail-val {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink); font-size: 13px;
+  }
+
+  /* Tag chips */
+  .tag { display: inline-block; padding: 2px 8px; font-size: 10px; border-radius: 2px; letter-spacing: 1px; margin-right: 4px; }
+  .tag-blue { background: #e8f0fe; color: #1a5276; }
+  .tag-orange { background: #fef3cd; color: #8a6300; }
+  .tag-green { background: #d5f5e3; color: #1a6b45; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center; padding: 64px 24px;
+    color: #bbb;
+    font-size: 14px; letter-spacing: 1px;
+  }
+  .empty-state .big-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+
+  /* Notes */
+  .notes-box {
+    background: var(--cream-dark);
+    border-left: 3px solid var(--gold);
+    padding: 14px 18px;
+    font-size: 11px; color: #666; line-height: 1.8;
+    margin-top: 24px; border-radius: 0 2px 2px 0;
+  }
+  .notes-box strong { color: var(--ink); }
+
+  /* EH level selector */
+  .level-group { display: flex; gap: 8px; margin-top: 8px; }
+  .level-btn {
+    flex: 1; padding: 8px;
+    border: 1.5px solid var(--border); border-radius: 2px;
+    background: var(--cream); cursor: pointer;
+    font-family: 'Noto Serif SC', serif; font-size: 12px;
+    color: var(--ink-light); text-align: center;
+    transition: all 0.15s;
+  }
+  .level-btn.active { border-color: var(--gold); background: var(--ink); color: var(--gold); }
+
+  @media(max-width:600px) {
+    header { padding: 20px 20px; }
+    .container { padding: 24px 16px 60px; }
+    .input-card { padding: 24px 20px; }
+    .form-row { flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-seal">领</div>
+  <div>
+    <h1>认证报价核价系统</h1>
+    <p>CERTIFICATION PRICING ENGINE · 领匠知识产权代理有限公司</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Input Card -->
+  <div class="input-card">
+    <div class="section-label">输入参数</div>
+    <div class="input-title">企业基本信息</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>企业有效人员数量</label>
+        <input type="number" id="empInput" min="1" max="10700" placeholder="如：50" />
+      </div>
+      <div class="form-group" style="flex:0.6; min-width:160px;">
+        <label>审核阶段</label>
+        <select id="auditType">
+          <option value="initial">初审</option>
+          <option value="super">监督审核</option>
+          <option value="re">再认证</option>
+        </select>
+      </div>
+      <button class="calc-btn" onclick="calculate()">生 成 报 价</button>
+    </div>
+  </div>
+
+  <!-- Info bar -->
+  <div class="info-bar" id="infoBar">
+    <span>人员规模匹配档位：</span>
+    <span class="range-badge" id="rangeLabel">—</span>
+    <span id="infoExtra" style="margin-left:8px;"></span>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" id="emptyState">
+    <div class="big-icon">📋</div>
+    输入企业人数，点击「生成报价」<br>即可获取五种认证体系的完整报价
+  </div>
+
+  <!-- Results -->
+  <div class="results-grid" id="resultsGrid"></div>
+
+  <!-- Notes -->
+  <div class="notes-box" id="notesBox" style="display:none">
+    <strong>报价说明：</strong><br>
+    ① 以上报价含审核费 + 证书管理费，为<strong>认证成本区间</strong>（不含差旅及其他费用）<br>
+    ② E/H 体系分<strong>一级（高风险）</strong>、<strong>二级</strong>、<strong>三级</strong>，请根据企业实际风险等级选择对应档位<br>
+    ③ 多体系（Q+E/H、E+H、Q+E+H）已按规则<strong>打折 0.8</strong> 计算总人日<br>
+    ④ 咨询费：Q/E/H 类为 500元/标，另计<br>
+    ⑤ 支持范围为新三体系人日表覆盖的 <strong>1-10700 人</strong><br>
+    ⑥ 本报价有效期 <strong>30 天</strong>，最终以双方签署合同为准
+  </div>
+</div>
+
+<script>
+// 基础人日来自“三体系不同风险等级和人数规模人日表.json”。
+const BASE_DAYS={"Q":{"≤15":{"L1":2.5,"L2":2.5,"L3":2.5},"16-25":{"L1":3,"L2":3,"L3":3},"26-45":{"L1":4,"L2":4,"L3":4},"46-65":{"L1":5,"L2":5,"L3":5},"66-85":{"L1":6,"L2":6,"L3":6},"86-125":{"L1":7,"L2":7,"L3":7},"126-175":{"L1":8,"L2":8,"L3":8},"176-275":{"L1":9,"L2":9,"L3":9},"276-425":{"L1":10,"L2":10,"L3":10},"426-625":{"L1":11,"L2":11,"L3":11},"626-875":{"L1":12,"L2":12,"L3":12},"876-1175":{"L1":13,"L2":13,"L3":13},"1176-1550":{"L1":14,"L2":14,"L3":14},"1551-2025":{"L1":15,"L2":15,"L3":15},"2026-2675":{"L1":16,"L2":16,"L3":16},"2676-3450":{"L1":17,"L2":17,"L3":17},"3451-4350":{"L1":18,"L2":18,"L3":18},"4351-5450":{"L1":19,"L2":19,"L3":19},"5451-6800":{"L1":20,"L2":20,"L3":20},"6801-8500":{"L1":21,"L2":21,"L3":21},"8501-10700":{"L1":22,"L2":22,"L3":22}},"E":{"≤15":{"L1":4.5,"L2":3.5,"L3":3},"16-25":{"L1":5.5,"L2":4.5,"L3":3.5},"26-45":{"L1":7,"L2":5.5,"L3":4},"46-65":{"L1":8,"L2":6,"L3":4.5},"66-85":{"L1":9,"L2":7,"L3":5},"86-125":{"L1":11,"L2":8,"L3":5.5},"126-175":{"L1":12,"L2":9,"L3":6},"176-275":{"L1":13,"L2":10,"L3":7},"276-425":{"L1":15,"L2":11,"L3":8},"426-625":{"L1":16,"L2":12,"L3":9},"626-875":{"L1":17,"L2":13,"L3":10},"876-1175":{"L1":19,"L2":15,"L3":11},"1176-1550":{"L1":20,"L2":16,"L3":12},"1551-2025":{"L1":21,"L2":17,"L3":12},"2026-2675":{"L1":23,"L2":18,"L3":13},"2676-3450":{"L1":25,"L2":19,"L3":14},"3451-4350":{"L1":27,"L2":20,"L3":15},"4351-5450":{"L1":28,"L2":21,"L3":16},"5451-6800":{"L1":30,"L2":23,"L3":17},"6801-8500":{"L1":32,"L2":25,"L3":19},"8501-10700":{"L1":34,"L2":27,"L3":20}},"H":{"≤15":{"L1":4.5,"L2":3.5,"L3":3},"16-25":{"L1":5.5,"L2":4.5,"L3":3.5},"26-45":{"L1":7,"L2":5.5,"L3":4},"46-65":{"L1":8,"L2":6,"L3":4.5},"66-85":{"L1":9,"L2":7,"L3":5},"86-125":{"L1":11,"L2":8,"L3":5.5},"126-175":{"L1":12,"L2":9,"L3":6},"176-275":{"L1":13,"L2":10,"L3":7},"276-425":{"L1":15,"L2":11,"L3":8},"426-625":{"L1":16,"L2":12,"L3":9},"626-875":{"L1":17,"L2":13,"L3":10},"876-1175":{"L1":19,"L2":15,"L3":11},"1176-1550":{"L1":20,"L2":16,"L3":12},"1551-2025":{"L1":21,"L2":17,"L3":12},"2026-2675":{"L1":23,"L2":18,"L3":13},"2676-3450":{"L1":25,"L2":19,"L3":14},"3451-4350":{"L1":27,"L2":20,"L3":15},"4351-5450":{"L1":28,"L2":21,"L3":16},"5451-6800":{"L1":30,"L2":23,"L3":17},"6801-8500":{"L1":32,"L2":25,"L3":19},"8501-10700":{"L1":34,"L2":27,"L3":20}}};
+
+const RANGE_DEFS = Object.keys(BASE_DAYS.Q).map(label => ({
+  label,
+  max: label.startsWith('≤') ? parseInt(label.slice(1), 10) : parseInt(label.split('-')[1], 10)
+}));
+
+function roundAuditDays(value) {
+  const whole = Math.floor(value);
+  const fraction = value - whole;
+  if (fraction >= 0.8 - 1e-9) return whole + 1;
+  if (fraction >= 0.3 - 1e-9) return whole + 0.5;
+  return whole;
+}
+
+function singleInitialDays(system, rangeLabel, lvl) {
+  const base = BASE_DAYS[system][rangeLabel][lvl];
+  const factor = (system !== 'Q' && lvl === 'L1') ? 0.64 : 0.56;
+  return roundAuditDays(base * factor);
+}
+
+function stageDays(initialDays, type) {
+  if (type === 'initial') return initialDays;
+  if (type === 'super') return Math.max(1, roundAuditDays(initialDays / 3));
+  return Math.max(1, roundAuditDays(initialDays * 2 / 3));
+}
+
+function makeQuoteRow(rangeDef, initialDays, certFees) {
+  return [
+    rangeDef.max,
+    stageDays(initialDays, 'initial') * 700, certFees.initial,
+    stageDays(initialDays, 'super') * 700, certFees.super,
+    stageDays(initialDays, 're') * 700, certFees.re
+  ];
+}
+
+function buildSingleTable(system, lvl, certFees) {
+  return RANGE_DEFS.map(rangeDef => makeQuoteRow(
+    rangeDef,
+    singleInitialDays(system, rangeDef.label, lvl),
+    certFees
+  ));
+}
+
+function buildCombinedTable(systems, lvl, certFees) {
+  return RANGE_DEFS.map(rangeDef => {
+    const combinedInitial = roundAuditDays(
+      systems.reduce((sum, system) => sum + singleInitialDays(system, rangeDef.label, lvl), 0) * 0.8
+    );
+    return makeQuoteRow(rangeDef, combinedInitial, certFees);
+  });
+}
+
+function buildLevelTables(builder) {
+  return {
+    L1: builder('L1'),
+    L2: builder('L2'),
+    L3: builder('L3')
+  };
+}
+
+const CERT_FEES = {
+  single: { initial: 1500, super: 1500, re: 1500 },
+  double: { initial: 3000, super: 3000, re: 3000 },
+  qehL2: { initial: 3000, super: 1500, re: 3000 },
+  triple: { initial: 4500, super: 4500, re: 4500 }
+};
+
+const PRICE_DATA = {
+  Q: buildSingleTable('Q', 'L1', CERT_FEES.single),
+  EH: buildLevelTables(lvl => buildSingleTable('E', lvl, CERT_FEES.single)),
+  QEH: {
+    L1: buildCombinedTable(['Q', 'E'], 'L1', CERT_FEES.double),
+    L2: buildCombinedTable(['Q', 'E'], 'L2', CERT_FEES.qehL2),
+    L3: buildCombinedTable(['Q', 'E'], 'L3', CERT_FEES.double)
+  },
+  EH2: buildLevelTables(lvl => buildCombinedTable(['E', 'H'], lvl, CERT_FEES.double)),
+  QEH3: buildLevelTables(lvl => buildCombinedTable(['Q', 'E', 'H'], lvl, CERT_FEES.triple))
+};
+
+// Lookup helper
+function lookup(table, emp) {
+  for (let row of table) {
+    if (emp <= row[0]) return row;
+  }
+  return table[table.length - 1];
+}
+
+function getRangeLabel(emp) {
+  for (let range of RANGE_DEFS) { if (emp <= range.max) return range.label; }
+  return '超出范围';
+}
+
+function fmtPrice(n) { return n.toLocaleString('zh-CN'); }
+
+function getQuote(row, type) {
+  const map = { initial: [1, 2, '初审'], super: [3, 4, '监督审核'], re: [5, 6, '再认证'] };
+  const [auditIdx, certIdx, label] = map[type];
+  const auditFee = row[auditIdx];
+  const certFee = row[certIdx];
+  const total = auditFee + certFee;
+  const auditDays = auditFee / 700;
+  return { auditFee, certFee, total, upper: total + 700, label, auditDays };
+}
+
+function renderCard({ id, icon, title, subtitle, tags, levels, emp, auditType, getData }) {
+  const hasLevels = levels && levels.length > 0;
+
+  let levelState = hasLevels ? 'L1' : null;
+  const cardId = 'card_' + id;
+  const contentId = 'content_' + id;
+
+  function buildContent(lvl) {
+    const table = getData(lvl);
+    const row = lookup(table, emp);
+    const quote = getQuote(row, auditType);
+    const lvlLabel = lvl === 'L1' ? '一级（高风险）' : lvl === 'L2' ? '二级' : '三级';
+
+    return `
+      <div class="price-label">认证成本区间 · ${quote.label}${hasLevels ? ' · ' + lvlLabel : ''}</div>
+      <div class="price-main"><span class="currency">¥</span>${fmtPrice(quote.total)} <span style="font-size:14px;color:#bbb">—</span> <span>${fmtPrice(quote.upper)}</span></div>
+      <div class="price-range">审核费 ¥${fmtPrice(quote.auditFee)}　+　证书管理费 ¥${fmtPrice(quote.certFee)}</div>
+      <div class="divider"></div>
+      <div class="detail-row"><span>审核人日</span><span class="detail-val">${quote.auditDays} 人日</span></div>
+      <div class="detail-row"><span>审核费</span><span class="detail-val">¥ ${fmtPrice(quote.auditFee)}</span></div>
+      <div class="detail-row"><span>证书管理费</span><span class="detail-val">¥ ${fmtPrice(quote.certFee)}</span></div>
+      <div class="detail-row"><span>合计（最低）</span><span class="detail-val" style="color:var(--green);font-weight:600">¥ ${fmtPrice(quote.total)}</span></div>
+      <div class="detail-row"><span>合计（上限）</span><span class="detail-val" style="color:var(--red)">¥ ${fmtPrice(quote.upper)}</span></div>
+    `;
+  }
+
+  const tagsHtml = tags.map(t => `<span class="tag tag-${t.cls}">${t.label}</span>`).join('');
+
+  const levelTabsHtml = hasLevels ? `
+    <div class="audit-tabs" id="tabs_${id}">
+      <button class="audit-tab active" onclick="switchLevel('${id}','L1')" id="tab_${id}_L1">一级（高风险）</button>
+      <button class="audit-tab" onclick="switchLevel('${id}','L2')" id="tab_${id}_L2">二级</button>
+      <button class="audit-tab" onclick="switchLevel('${id}','L3')" id="tab_${id}_L3">三级</button>
+    </div>` : '';
+
+  return `
+    <div class="result-card" id="${cardId}">
+      <div class="card-header">
+        <div class="card-icon">${icon}</div>
+        <div>
+          <div class="card-title">${title}</div>
+          <div class="card-sub">${subtitle}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        ${levelTabsHtml}
+        <div id="${contentId}">${buildContent(levelState)}</div>
+        <div style="margin-top:10px">${tagsHtml}</div>
+      </div>
+    </div>
+  `;
+
+  // Store getData for later use
+}
+
+// Store level-switching context globally
+const cardContexts = {};
+
+function switchLevel(id, lvl) {
+  const ctx = cardContexts[id];
+  if (!ctx) return;
+  // Update tabs
+  ['L1','L2','L3'].forEach(l => {
+    const tab = document.getElementById(`tab_${id}_${l}`);
+    if (tab) tab.className = 'audit-tab' + (l === lvl ? ' active' : '');
+  });
+  // Re-render content
+  const contentDiv = document.getElementById('content_' + id);
+  if (contentDiv) {
+    contentDiv.innerHTML = ctx.buildContent(lvl);
+  }
+}
+
+function calculate() {
+  const emp = parseInt(document.getElementById('empInput').value);
+  const auditType = document.getElementById('auditType').value;
+
+  if (!emp || emp < 1) {
+    document.getElementById('empInput').focus();
+    document.getElementById('empInput').style.borderColor = '#c0392b';
+    setTimeout(() => document.getElementById('empInput').style.borderColor = '', 1500);
+    return;
+  }
+  if (emp > 10700) { alert('当前人日规则支持最多 10700 人'); return; }
+
+  // Info bar
+  const infoBar = document.getElementById('infoBar');
+  const rangeLabel = document.getElementById('rangeLabel');
+  const infoExtra = document.getElementById('infoExtra');
+  rangeLabel.textContent = getRangeLabel(emp) + ' 人';
+  const auditNames = { initial: '初次审核', super: '监督审核', re: '再认证审核' };
+  infoExtra.textContent = '· ' + auditNames[auditType];
+  infoBar.classList.add('visible');
+
+  // Hide empty state
+  document.getElementById('emptyState').style.display = 'none';
+
+  // Define 5 systems
+  const systems = [
+    {
+      id: 'Q', icon: 'Q', title: 'ISO 9001 质量管理体系',
+      subtitle: 'Quality Management System',
+      tags: [{ label: 'ISO 9001', cls: 'blue' }, { label: '单体系', cls: 'green' }],
+      levels: null,
+      getData: () => PRICE_DATA.Q
+    },
+    {
+      id: 'EH', icon: 'E/H', title: 'E/H 环境或职业健康安全体系',
+      subtitle: 'ISO 14001 / ISO 45001',
+      tags: [{ label: 'ISO 14001 / 45001', cls: 'blue' }, { label: '含一/二/三级', cls: 'orange' }],
+      levels: ['L1','L2','L3'],
+      getData: (lvl) => PRICE_DATA.EH[lvl]
+    },
+    {
+      id: 'QEH', icon: 'Q+E', title: 'Q + E/H 双体系',
+      subtitle: 'ISO 9001 + ISO 14001/45001',
+      tags: [{ label: '双体系', cls: 'blue' }, { label: '折扣 0.8', cls: 'orange' }],
+      levels: ['L1','L2','L3'],
+      getData: (lvl) => PRICE_DATA.QEH[lvl]
+    },
+    {
+      id: 'EpH', icon: 'E+H', title: 'E + H 环境 + 安全双体系',
+      subtitle: 'ISO 14001 + ISO 45001',
+      tags: [{ label: '双体系', cls: 'blue' }, { label: '折扣 0.8', cls: 'orange' }],
+      levels: ['L1','L2','L3'],
+      getData: (lvl) => PRICE_DATA.EH2[lvl]
+    },
+    {
+      id: 'QEH3', icon: 'Q+E+H', title: 'Q + E + H 三体系',
+      subtitle: 'ISO 9001 + 14001 + 45001',
+      tags: [{ label: '三体系', cls: 'blue' }, { label: '折扣 0.8', cls: 'orange' }, { label: '最优组合', cls: 'green' }],
+      levels: ['L1','L2','L3'],
+      getData: (lvl) => PRICE_DATA.QEH3[lvl]
+    }
+  ];
+
+  function buildContentFn(table, lvl, emp, auditType) {
+    const row = lookup(table, emp);
+    const quote = getQuote(row, auditType);
+    const lvlLabel = lvl === 'L1' ? '一级（高风险）' : lvl === 'L2' ? '二级' : lvl === 'L3' ? '三级' : '';
+
+    return `
+      <div class="price-label">认证成本区间 · ${quote.label}${lvlLabel ? ' · ' + lvlLabel : ''}</div>
+      <div class="price-main"><span class="currency">¥</span>${fmtPrice(quote.total)} <span style="font-size:14px;color:#bbb">—</span> <span>${fmtPrice(quote.upper)}</span></div>
+      <div class="price-range">审核费 ¥${fmtPrice(quote.auditFee)}　+　证书管理费 ¥${fmtPrice(quote.certFee)}</div>
+      <div class="divider"></div>
+      <div class="detail-row"><span>审核人日</span><span class="detail-val">${quote.auditDays} 人日</span></div>
+      <div class="detail-row"><span>审核费</span><span class="detail-val">¥ ${fmtPrice(quote.auditFee)}</span></div>
+      <div class="detail-row"><span>证书管理费</span><span class="detail-val">¥ ${fmtPrice(quote.certFee)}</span></div>
+      <div class="detail-row"><span>合计（最低）</span><span class="detail-val" style="color:var(--green);font-weight:600">¥ ${fmtPrice(quote.total)}</span></div>
+      <div class="detail-row"><span>合计（上限）</span><span class="detail-val" style="color:var(--red)">¥ ${fmtPrice(quote.upper)}</span></div>
+    `;
+  }
+
+  // Register contexts for level switching
+  systems.forEach(sys => {
+    cardContexts[sys.id] = {
+      buildContent: (lvl) => buildContentFn(sys.getData(lvl), lvl, emp, auditType)
+    };
+  });
+
+  // Render cards
+  const grid = document.getElementById('resultsGrid');
+  grid.innerHTML = systems.map(sys => {
+    const hasLevels = sys.levels && sys.levels.length > 0;
+    const initialLvl = hasLevels ? 'L1' : null;
+    const tagsHtml = sys.tags.map(t => `<span class="tag tag-${t.cls}">${t.label}</span>`).join('');
+    const levelTabsHtml = hasLevels ? `
+      <div class="audit-tabs">
+        <button class="audit-tab active" onclick="switchLevel('${sys.id}','L1')" id="tab_${sys.id}_L1">一级（高风险）</button>
+        <button class="audit-tab" onclick="switchLevel('${sys.id}','L2')" id="tab_${sys.id}_L2">二级</button>
+        <button class="audit-tab" onclick="switchLevel('${sys.id}','L3')" id="tab_${sys.id}_L3">三级</button>
+      </div>` : '';
+
+    return `
+      <div class="result-card">
+        <div class="card-header">
+          <div class="card-icon" style="font-size:11px;font-weight:700">${sys.icon}</div>
+          <div>
+            <div class="card-title">${sys.title}</div>
+            <div class="card-sub">${sys.subtitle}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          ${levelTabsHtml}
+          <div id="content_${sys.id}">${buildContentFn(sys.getData(initialLvl), initialLvl, emp, auditType)}</div>
+          <div style="margin-top:10px">${tagsHtml}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  grid.classList.add('visible');
+  document.getElementById('notesBox').style.display = 'block';
+}
+
+// Enter key
+document.getElementById('empInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') calculate();
+});
+</script>
+</body>
+</html>

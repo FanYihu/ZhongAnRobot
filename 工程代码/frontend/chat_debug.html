@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中安聊天接口联调</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d6dbe3;
+      --brand: #126f5a;
+      --brand-dark: #0f5748;
+      --ai: #eef7f4;
+      --user: #eef2ff;
+      --danger: #b42318;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .api-base {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 380px;
+    }
+
+    input,
+    textarea {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(18, 111, 90, 0.12);
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 16px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover { background: var(--brand-dark); }
+    button.secondary { background: #374151; }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(420px, 1fr) 360px;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 0;
+    }
+
+    .chat {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      height: calc(100vh - 120px);
+      min-height: 560px;
+    }
+
+    .messages {
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .bubble {
+      max-width: 82%;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      line-height: 1.6;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .bubble.user {
+      margin-left: auto;
+      background: var(--user);
+    }
+
+    .bubble.ai {
+      margin-right: auto;
+      background: var(--ai);
+    }
+
+    .composer {
+      border-top: 1px solid var(--line);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 44px;
+      max-height: 140px;
+    }
+
+    aside {
+      padding: 18px;
+      height: calc(100vh - 120px);
+      min-height: 560px;
+      overflow: auto;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .status {
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 10px 0 14px;
+    }
+
+    .status.error { color: var(--danger); }
+
+    .quick {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .quick button {
+      width: 100%;
+      text-align: left;
+      background: #e5e7eb;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .state-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fbfcfd;
+    }
+
+    .state-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .state-card strong {
+      display: block;
+      font-size: 15px;
+      word-break: break-word;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #111827;
+      color: #e5e7eb;
+      overflow: auto;
+      max-height: 320px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .api-base {
+        min-width: 0;
+        width: 100%;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .chat,
+      aside {
+        height: auto;
+        min-height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>中安聊天接口联调</h1>
+    <div class="api-base">
+      <label for="apiBase">API</label>
+      <input id="apiBase" value="http://127.0.0.1:8000" style="width:100%">
+      <button id="reset" type="button" class="secondary">重置会话</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel chat">
+      <div id="messages" class="messages">
+        <div class="bubble ai">请输入认证信息，例如：24人，QEH三体系，L2，初审。</div>
+      </div>
+      <div class="composer">
+        <textarea id="message" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+        <button id="send" type="button">发送</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>会话状态</h2>
+      <div id="status" class="status">等待输入。</div>
+      <div class="quick">
+        <button type="button" data-text="QEH三体系">QEH三体系</button>
+        <button type="button" data-text="24人，L2，初审">24人，L2，初审</button>
+        <button type="button" data-text="24人，QEH三体系，L2，初审">欧冠完整案例</button>
+      </div>
+      <div class="state-card">
+        <span>Session ID</span>
+        <strong id="sessionId">-</strong>
+      </div>
+      <div class="state-card">
+        <span>Stage</span>
+        <strong id="stage">-</strong>
+      </div>
+      <div class="state-card">
+        <span>Quote</span>
+        <strong id="quote">-</strong>
+      </div>
+      <pre id="raw">{}</pre>
+    </aside>
+  </main>
+
+  <script>
+    const els = {
+      apiBase: document.getElementById('apiBase'),
+      reset: document.getElementById('reset'),
+      messages: document.getElementById('messages'),
+      message: document.getElementById('message'),
+      send: document.getElementById('send'),
+      status: document.getElementById('status'),
+      sessionId: document.getElementById('sessionId'),
+      stage: document.getElementById('stage'),
+      quote: document.getElementById('quote'),
+      raw: document.getElementById('raw'),
+    };
+
+    let sessionId = null;
+
+    function apiBase() {
+      return els.apiBase.value.replace(/\/$/, '');
+    }
+
+    function setStatus(text, isError = false) {
+      els.status.textContent = text;
+      els.status.className = 'status' + (isError ? ' error' : '');
+    }
+
+    function addMessage(role, text) {
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + role;
+      bubble.textContent = text;
+      els.messages.appendChild(bubble);
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+
+    function renderState(data) {
+      sessionId = data.session_id;
+      els.sessionId.textContent = data.session_id || '-';
+      els.stage.textContent = data.stage || '-';
+      els.quote.textContent = data.quote_ready && data.quote
+        ? `¥${data.quote.price_low.toLocaleString('zh-CN')} - ¥${data.quote.price_high.toLocaleString('zh-CN')}`
+        : '-';
+      els.raw.textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function sendMessage(text) {
+      const message = text || els.message.value.trim();
+      if (!message) return;
+      els.message.value = '';
+      addMessage('user', message);
+      setStatus('发送中...');
+
+      try {
+        const response = await fetch(apiBase() + '/api/chat/message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId, message }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || JSON.stringify(data));
+        renderState(data);
+        addMessage('ai', data.message);
+        setStatus('已返回。');
+      } catch (error) {
+        setStatus('请求失败：' + error.message, true);
+      }
+    }
+
+    async function resetSession() {
+      const url = sessionId
+        ? `${apiBase()}/api/chat/session?session_id=${encodeURIComponent(sessionId)}`
+        : `${apiBase()}/api/chat/session`;
+      setStatus('正在重置...');
+      try {
+        const response = await fetch(url, { method: 'DELETE' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || JSON.stringify(data));
+        sessionId = data.session_id;
+        els.messages.innerHTML = '';
+        addMessage('ai', data.message);
+        renderState(data);
+        setStatus('会话已重置。');
+      } catch (error) {
+        setStatus('重置失败：' + error.message, true);
+      }
+    }
+
+    els.send.addEventListener('click', () => sendMessage());
+    els.reset.addEventListener('click', resetSession);
+    els.message.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+    document.querySelectorAll('[data-text]').forEach(button => {
+      button.addEventListener('click', () => sendMessage(button.dataset.text));
+    });
+  </script>
+</body>
+</html>
