@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中安 AI 报价助手 - 新 UI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111827'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='22' font-family='Arial' font-weight='700' fill='white'%3EZA%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #eef3f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-raised: #ffffff;
+      --ink: #101828;
+      --muted: #667085;
+      --faint: #98a2b3;
+      --line: #d8e0e8;
+      --line-strong: #c8d2dc;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-soft: #e6f4f1;
+      --blue: #2563eb;
+      --blue-soft: #e9f0ff;
+      --amber: #b45309;
+      --amber-soft: #fff7ed;
+      --rose: #b42318;
+      --slate: #111827;
+      --shadow: 0 24px 70px rgba(16, 24, 40, 0.10);
+      --shadow-soft: 0 10px 30px rgba(16, 24, 40, 0.06);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 320px),
+        linear-gradient(180deg, #f7fafb 0%, var(--bg) 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr) 372px;
+      gap: 14px;
+      height: 100vh;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .sidebar,
+    .workspace,
+    .context-panel {
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+    }
+
+    .brand {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .logo {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--slate);
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand h1,
+    .brand p,
+    .section-title,
+    .assistant-title h2,
+    .assistant-title p,
+    .context-head h2,
+    .context-head p {
+      margin: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .api-box {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input {
+      height: 38px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .nav-scroll {
+      min-height: 0;
+      padding: 14px;
+      overflow: auto;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .link-button {
+      padding: 0;
+      background: transparent;
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .conversation-card,
+    .prompt-card {
+      width: 100%;
+      margin-bottom: 9px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .conversation-card.active {
+      border-color: rgba(15, 118, 110, 0.32);
+      background: var(--teal-soft);
+      box-shadow: none;
+    }
+
+    .conversation-card strong,
+    .prompt-card strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .conversation-card span,
+    .prompt-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: normal;
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .button.primary {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .button.primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .button.secondary {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .button.full {
+      width: 100%;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #fbfcfd 100%);
+    }
+
+    .assistant-title {
+      min-width: 0;
+    }
+
+    .assistant-title h2 {
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .assistant-title p {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--teal);
+    }
+
+    .status-pill.error {
+      border-color: rgba(180, 35, 24, 0.22);
+      background: #fff1f0;
+      color: var(--rose);
+    }
+
+    .status-pill.error .status-dot {
+      background: var(--rose);
+    }
+
+    .messages {
+      min-width: 0;
+      min-height: 0;
+      padding: 24px 22px;
+      overflow: auto;
+    }
+
+    .date-chip {
+      width: fit-content;
+      margin: 0 auto 18px;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .message {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 10px;
+      max-width: 100%;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+
+    .message.user {
+      grid-template-columns: minmax(0, 1fr) 34px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--slate);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .message.user .avatar {
+      background: var(--blue);
+    }
+
+    .bubble {
+      min-width: 0;
+      max-width: 760px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-soft);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.user .bubble {
+      justify-self: end;
+      border-color: rgba(37, 99, 235, 0.20);
+      background: var(--blue-soft);
+    }
+
+    .composer {
+      min-width: 0;
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .tool-row {
+      display: flex;
+      max-width: 100%;
+      gap: 8px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tool-chip {
+      min-height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .composer-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      min-width: 0;
+      align-items: end;
+      padding: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    textarea {
+      min-height: 48px;
+      max-height: 160px;
+      padding: 10px 8px;
+      border: 0;
+      resize: none;
+      line-height: 1.6;
+      box-shadow: none;
+    }
+
+    textarea:focus {
+      box-shadow: none;
+    }
+
+    .send-button {
+      min-width: 82px;
+      height: 44px;
+    }
+
+    .context-panel {
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .context-head {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #fbfcfd 100%);
+    }
+
+    .context-head h2 {
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .context-head p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .context-scroll {
+      min-height: 0;
+      padding: 14px;
+      overflow: auto;
+    }
+
+    .quote-card {
+      margin-bottom: 14px;
+      padding: 16px;
+      border: 1px solid rgba(15, 118, 110, 0.24);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(230, 244, 241, 0.95), rgba(255, 255, 255, 0.96));
+      box-shadow: var(--shadow-soft);
+    }
+
+    .quote-card span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .quote-card strong {
+      display: block;
+      color: var(--slate);
+      font-size: 26px;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .quote-card small {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      min-height: 76px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .metric.wide {
+      grid-column: 1 / -1;
+    }
+
+    .metric span {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 25px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tag.good {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .tag.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .panel-card {
+      margin-bottom: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .panel-title h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .panel-content {
+      padding: 12px;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      align-items: start;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .check-icon {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .check-item.missing .check-icon {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    th:last-child,
+    td:last-child {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .raw {
+      max-height: 240px;
+      margin: 0;
+      padding: 12px;
+      overflow: auto;
+      border-radius: 7px;
+      background: var(--slate);
+      color: #e5e7eb;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 250px minmax(0, 1fr);
+        overflow: auto;
+      }
+
+      .context-panel {
+        grid-column: 1 / -1;
+        min-height: 520px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+        padding: 10px;
+        overflow: visible;
+      }
+
+      .sidebar,
+      .workspace,
+      .context-panel {
+        height: auto;
+        min-height: auto;
+      }
+
+      .workspace {
+        min-height: 620px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .status-pill {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .messages {
+        padding: 16px;
+      }
+
+      .composer-box {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .send-button {
+        width: 100%;
+      }
+
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric.wide {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <section class="brand">
+        <div class="brand-row">
+          <div class="logo">ZA</div>
+          <h1>中安 AI 报价系统</h1>
+        </div>
+        <p>面向管理体系认证业务的对话式报价界面。</p>
+      </section>
+
+      <section class="api-box">
+        <label class="label" for="apiBase">后端 API</label>
+        <input id="apiBase" value="http://127.0.0.1:8000" aria-label="后端 API 地址">
+      </section>
+
+      <section class="nav-scroll">
+        <div class="section-title">
+          <span>会话</span>
+          <button id="resetInline" class="link-button" type="button">重置</button>
+        </div>
+        <button class="conversation-card active" type="button">
+          <strong>认证报价咨询</strong>
+          <span id="sessionSummary">尚未创建会话</span>
+        </button>
+
+        <div class="section-title" style="margin-top:18px">
+          <span>快捷输入</span>
+        </div>
+        <button class="prompt-card" type="button" data-text="我们做焊接材料生产，想做QEH三体系">
+          <strong>识别业务范围</strong>
+          <span>焊接材料生产，QEH 三体系</span>
+        </button>
+        <button class="prompt-card" type="button" data-text="24人，L2，初审">
+          <strong>补充报价参数</strong>
+          <span>人数、风险等级、审核阶段</span>
+        </button>
+        <button class="prompt-card" type="button" data-text="24人，QEH三体系，L2，初审">
+          <strong>完整测试案例</strong>
+          <span>一次性提交完整报价条件</span>
+        </button>
+      </section>
+
+      <section class="sidebar-footer">
+        <button id="reset" class="button secondary full" type="button">新建报价会话</button>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div class="assistant-title">
+          <h2>认证报价助手</h2>
+          <p>输入企业业务、人数、认证体系和审核阶段，助手会追问缺失信息并生成报价说明。</p>
+        </div>
+        <div id="status" class="status-pill">
+          <span class="status-dot"></span>
+          <span>等待输入</span>
+        </div>
+      </header>
+
+      <section id="messages" class="messages">
+        <div class="date-chip">今天</div>
+        <div class="message ai">
+          <div class="avatar">AI</div>
+          <div class="bubble">请提供企业认证信息，例如：24人，QEH三体系，L2，初审。也可以先描述企业主营业务，我会帮你判断行业和风险等级。</div>
+        </div>
+      </section>
+
+      <footer class="composer">
+        <div class="tool-row">
+          <button class="tool-chip" type="button" data-text="我们做焊接材料生产，想做QEH三体系">焊接材料生产</button>
+          <button class="tool-chip" type="button" data-text="24人，L2，初审">24人 L2 初审</button>
+          <button class="tool-chip" type="button" data-text="客户要做监督审核">监督审核</button>
+          <button class="tool-chip" type="button" data-text="请把报价明细拆开说明">拆分报价明细</button>
+        </div>
+        <div class="composer-box">
+          <textarea id="message" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+          <button id="send" class="button primary send-button" type="button">发送</button>
+        </div>
+      </footer>
+    </section>
+
+    <aside class="context-panel">
+      <header class="context-head">
+        <h2>报价洞察</h2>
+        <p>从对话中抽取的结构化字段会同步到这里，便于核对报价依据。</p>
+      </header>
+
+      <section class="context-scroll">
+        <div class="quote-card">
+          <span>报价区间</span>
+          <strong id="quoteRange">待测算</strong>
+          <small id="quoteNote">参数完整后展示费用区间、人日和证书费。</small>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric">
+            <span>企业名称</span>
+            <strong id="company">-</strong>
+          </div>
+          <div class="metric">
+            <span>有效人数</span>
+            <strong id="empCount">-</strong>
+          </div>
+          <div class="metric wide">
+            <span>主营业务</span>
+            <strong id="business">-</strong>
+          </div>
+          <div class="metric wide">
+            <span>行业判断</span>
+            <strong id="industry">-</strong>
+          </div>
+          <div class="metric">
+            <span>审核阶段</span>
+            <strong id="auditType">-</strong>
+          </div>
+          <div class="metric">
+            <span>置信度</span>
+            <strong id="confidence">-</strong>
+          </div>
+          <div class="metric wide">
+            <span>认证体系与风险</span>
+            <div id="systems" class="tag-row"><span class="tag warn">待补充</span></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <h3>信息完整度</h3>
+            <span id="readyTag" class="tag warn">未完成</span>
+          </div>
+          <div class="panel-content">
+            <div id="completionList" class="check-list"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <h3>费用明细</h3>
+          </div>
+          <div id="breakdown" class="panel-content">
+            <div class="empty">暂无报价明细</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <h3>原始响应</h3>
+          </div>
+          <div class="panel-content">
+            <pre id="raw" class="raw">{}</pre>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const els = {
+      apiBase: document.getElementById('apiBase'),
+      reset: document.getElementById('reset'),
+      resetInline: document.getElementById('resetInline'),
+      messages: document.getElementById('messages'),
+      message: document.getElementById('message'),
+      send: document.getElementById('send'),
+      status: document.getElementById('status'),
+      sessionSummary: document.getElementById('sessionSummary'),
+      quoteRange: document.getElementById('quoteRange'),
+      quoteNote: document.getElementById('quoteNote'),
+      company: document.getElementById('company'),
+      empCount: document.getElementById('empCount'),
+      business: document.getElementById('business'),
+      industry: document.getElementById('industry'),
+      auditType: document.getElementById('auditType'),
+      confidence: document.getElementById('confidence'),
+      systems: document.getElementById('systems'),
+      readyTag: document.getElementById('readyTag'),
+      completionList: document.getElementById('completionList'),
+      breakdown: document.getElementById('breakdown'),
+      raw: document.getElementById('raw'),
+    };
+
+    const auditTypeLabels = {
+      initial: '初审',
+      surveillance: '监督审核',
+      recertification: '再认证',
+    };
+
+    let sessionId = null;
+
+    function apiBase() {
+      return els.apiBase.value.replace(/\/$/, '');
+    }
+
+    function display(value, empty = '-') {
+      if (value === null || value === undefined || value === '') return empty;
+      if (Array.isArray(value)) return value.length ? value.join('、') : empty;
+      return String(value);
+    }
+
+    function formatMoney(value) {
+      return '¥' + Number(value).toLocaleString('zh-CN');
+    }
+
+    function setStatus(text, isError = false) {
+      els.status.className = 'status-pill' + (isError ? ' error' : '');
+      els.status.innerHTML = '<span class="status-dot"></span><span>' + text + '</span>';
+    }
+
+    function addMessage(role, text) {
+      const row = document.createElement('div');
+      row.className = 'message ' + role;
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = role === 'user' ? '我' : 'AI';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text || '';
+
+      if (role === 'user') {
+        row.appendChild(bubble);
+        row.appendChild(avatar);
+      } else {
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+      }
+
+      els.messages.appendChild(row);
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+
+    function renderSystemTags(context) {
+      const systems = context.systems || [];
+      const risks = context.risks || {};
+      if (!systems.length) {
+        els.systems.innerHTML = '<span class="tag warn">待补充</span>';
+        return;
+      }
+
+      els.systems.innerHTML = systems.map(system => {
+        const risk = risks[system] ? ' · ' + risks[system] : '';
+        return `<span class="tag good">${system}${risk}</span>`;
+      }).join('');
+    }
+
+    function renderCompletion(context, quoteReady) {
+      const checks = [
+        ['主营业务', Boolean(context.business || context.industry)],
+        ['有效人数', Boolean(context.emp_count)],
+        ['认证体系', Boolean(context.systems && context.systems.length)],
+        ['审核阶段', Boolean(context.audit_type)],
+        ['风险等级', Boolean(context.risks && Object.keys(context.risks).length)],
+      ];
+
+      els.readyTag.textContent = quoteReady ? '可报价' : '未完成';
+      els.readyTag.className = 'tag ' + (quoteReady ? 'good' : 'warn');
+      els.completionList.innerHTML = checks.map(([label, done]) => `
+        <div class="check-item ${done ? '' : 'missing'}">
+          <span class="check-icon">${done ? '✓' : '!'}</span>
+          <span>${label}${done ? '已确认' : '待补充'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderBreakdown(quote) {
+      if (!quote || !quote.breakdown || !quote.breakdown.length) {
+        els.breakdown.innerHTML = '<div class="empty">暂无报价明细</div>';
+        return;
+      }
+
+      els.breakdown.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>项目</th><th>人日</th><th>金额</th></tr>
+          </thead>
+          <tbody>
+            ${quote.breakdown.map(row => `
+              <tr>
+                <td>${row.item}</td>
+                <td>${row.manday === null ? '-' : row.manday}</td>
+                <td>${formatMoney(row.amount)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderState(data) {
+      sessionId = data.session_id || sessionId;
+      const context = data.quote_context || {};
+      const quote = data.quote || null;
+
+      els.sessionSummary.textContent = sessionId ? 'Session ' + sessionId.slice(0, 8) : '尚未创建会话';
+      els.company.textContent = display(context.company);
+      els.empCount.textContent = context.emp_count ? context.emp_count + ' 人' : '-';
+      els.business.textContent = display(context.business);
+      els.industry.textContent = context.industry_code
+        ? `${display(context.industry)}（${context.industry_code}）`
+        : display(context.industry);
+      els.auditType.textContent = auditTypeLabels[context.audit_type] || display(context.audit_type);
+      els.confidence.textContent = display(context.confidence);
+
+      renderSystemTags(context);
+      renderCompletion(context, Boolean(data.quote_ready));
+      renderBreakdown(quote);
+
+      if (data.quote_ready && quote) {
+        els.quoteRange.textContent = `${formatMoney(quote.price_low)} - ${formatMoney(quote.price_high)}`;
+        const finalMandays = quote.mandays && quote.mandays.final ? `，最终人日 ${quote.mandays.final}` : '';
+        els.quoteNote.textContent = `审核费 ${formatMoney(quote.audit_fee)}，证书费 ${formatMoney(quote.cert_fee)}${finalMandays}`;
+      } else {
+        els.quoteRange.textContent = '待测算';
+        els.quoteNote.textContent = '参数完整后展示费用区间、人日和证书费。';
+      }
+
+      els.raw.textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function sendMessage(text) {
+      const message = text || els.message.value.trim();
+      if (!message) return;
+
+      els.message.value = '';
+      els.send.disabled = true;
+      addMessage('user', message);
+      setStatus('发送中...');
+
+      try {
+        const response = await fetch(apiBase() + '/api/chat/message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId, message }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || JSON.stringify(data));
+        renderState(data);
+        addMessage('ai', data.message);
+        setStatus(data.quote_ready ? '已生成报价' : '等待补充信息');
+      } catch (error) {
+        setStatus('请求失败：' + error.message, true);
+      } finally {
+        els.send.disabled = false;
+        els.message.focus();
+      }
+    }
+
+    async function resetSession() {
+      const url = sessionId
+        ? `${apiBase()}/api/chat/session?session_id=${encodeURIComponent(sessionId)}`
+        : `${apiBase()}/api/chat/session`;
+
+      setStatus('正在重置...');
+      try {
+        const response = await fetch(url, { method: 'DELETE' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || JSON.stringify(data));
+        sessionId = data.session_id;
+        els.messages.innerHTML = '<div class="date-chip">今天</div>';
+        addMessage('ai', data.message);
+        renderState(data);
+        setStatus('新会话已创建');
+      } catch (error) {
+        setStatus('重置失败：' + error.message, true);
+      }
+    }
+
+    els.send.addEventListener('click', () => sendMessage());
+    els.reset.addEventListener('click', resetSession);
+    els.resetInline.addEventListener('click', resetSession);
+    els.message.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+    document.querySelectorAll('[data-text]').forEach(button => {
+      button.addEventListener('click', () => sendMessage(button.dataset.text));
+    });
+
+    renderCompletion({}, false);
+  </script>
+</body>
+</html>
